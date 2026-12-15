@@ -22,3 +22,13 @@ class IsaTests(unittest.TestCase):
                     'write,0,-1', 'rol,1']:
             with self.subTest(row=row), self.assertRaises(ValueError):
                 parse([row])
+
+    def test_bytes(self):
+        """Compare all official byte sequences and round-trip decoding."""
+        from src.isa import encode, decode
+        expected = ['6a3600', '570e', 'e704', 'ed7ac0']
+        with (ROOT / 'examples/spec.csv').open() as source:
+            for instruction, hex_value in zip(parse(source), expected):
+                data = encode(instruction)
+                self.assertEqual(data, bytes.fromhex(hex_value))
+                self.assertEqual(decode(data), (instruction, len(data)))

@@ -44,3 +44,31 @@ def parse(source):
         except ValueError as exc:
             raise ValueError(f'Line {number}: {exc}') from exc
     return result
+
+
+def encode(instruction):
+    """Pack fields into little-endian machine bytes."""
+    opcode, width, size = LAYOUT[instruction.op]
+    word = opcode | (instruction.b << OP_BITS)
+    word |= instruction.c << (OP_BITS + width)
+    return word.to_bytes(size, 'little')
+
+
+def decode(data):
+    """Decode one instruction from the beginning of a byte sequence."""
+    if not data:
+        raise ValueError('Missing instruction')
+    opcode = data[0] & (2**OP_BITS - 1)
+    for op, (code, width, size) in LAYOUT.items():
+        if code == opcode:
+            break
+    else:
+        raise ValueError(f'Unknown opcode: {opcode}')
+    if len(data) < size:
+        raise ValueError('Truncated instruction')
+    word = int.from_bytes(data[:size], 'little')
+    b = (word >> OP_BITS) & (2**width - 1)
+    c = (word >> (OP_BITS + width)) & (2**REG_BITS - 1)
+    if word >> (OP_BITS + width + REG_BITS):
+        raise ValueError('Nonzero reserved bits')
+    return Instruction(op, b, c), size
