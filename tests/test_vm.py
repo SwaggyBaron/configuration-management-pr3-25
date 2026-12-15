@@ -48,3 +48,16 @@ class VMTests(unittest.TestCase):
         self.assertEqual(rotate_left(1, 32), 1)
         self.assertEqual(rotate_left(1, 33), 2)
         self.assertEqual(rotate_left(0x80000000, 1), 1)
+
+    def test_vectors(self):
+        """Verify three nine-element vector tasks against fixed results."""
+        expected = [
+            [1, 4, 12, 32, 80, 192, 448, 1024, 2304],
+            [2147483649, 1073741825, 3758096384, 2415919104,
+             1476395008, 872415232, 503316480, 285212672, 159383552],
+            [0, 2, 8, 32, 128, 512, 2048, 8192, 32768],
+        ]
+        for index, values in enumerate(expected, 1):
+            with self.subTest(index=index):
+                vm = execute_example(f'vector{index}.csv')
+                self.assertEqual(vm.memory[1100:1109], values)
