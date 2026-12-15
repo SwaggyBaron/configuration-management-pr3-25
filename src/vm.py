@@ -9,6 +9,14 @@ MEMORY_SIZE = 2**15
 MAX_INSTRUCTION = 3
 
 
+def rotate_left(value, count):
+    """Rotate an unsigned 32-bit word left by count modulo word size."""
+    mask = 2**WORD_BITS - 1
+    value &= mask
+    count %= WORD_BITS
+    return ((value << count) | (value >> (WORD_BITS - count))) & mask
+
+
 class VM:
     """Byte-addressed instruction stream and integer data cells."""
 
@@ -31,6 +39,8 @@ class VM:
             r[b] = m[r[c]]
         elif op == 'write':
             m[r[b]] = r[c]
+        elif op == 'rol':
+            r[c] = rotate_left(r[c], m[b])
         else:
             raise ValueError(f'Unsupported instruction: {op}')
 

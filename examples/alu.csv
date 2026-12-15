@@ -1,0 +1,7 @@
+load,1000,0
+load,31,1
+write,0,1
+load,3,2
+rol,1000,2
+load,1100,0
+write,0,2

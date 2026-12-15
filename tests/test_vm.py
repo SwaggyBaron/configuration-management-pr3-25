@@ -35,3 +35,16 @@ class VMTests(unittest.TestCase):
             root = ET.parse(path).getroot()
             self.assertEqual([c.text for c in root], ['11', '22', '33'])
             self.assertEqual(root[0].get('address'), '1100')
+
+    def test_alu(self):
+        """Verify wraparound and saving the result in memory."""
+        vm = execute_example('alu.csv')
+        self.assertEqual(vm.memory[1100], 2147483649)
+
+    def test_rotation(self):
+        """Verify zero, full-word and oversized shift counts."""
+        from src.vm import rotate_left
+        self.assertEqual(rotate_left(1, 0), 1)
+        self.assertEqual(rotate_left(1, 32), 1)
+        self.assertEqual(rotate_left(1, 33), 2)
+        self.assertEqual(rotate_left(0x80000000, 1), 1)
