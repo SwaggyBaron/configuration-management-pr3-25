@@ -7,6 +7,7 @@ LAYOUT = {'load': (10, 13, 3), 'read': (23, 4, 2),
 OP_BITS = 5
 REG_BITS = 4
 FIELD_COUNT = 3
+MIN_FIELD = 0
 
 
 @dataclass(frozen=True)
@@ -22,7 +23,8 @@ class Instruction:
         if self.op not in LAYOUT:
             raise ValueError(f'Unknown instruction: {self.op}')
         _, width, _ = LAYOUT[self.op]
-        if not (0 <= self.b < 2**width and 0 <= self.c < 2**REG_BITS):
+        if not (MIN_FIELD <= self.b < 2**width
+                and MIN_FIELD <= self.c < 2**REG_BITS):
             raise ValueError(f'Field out of range: {self}')
 
     def fields(self):
