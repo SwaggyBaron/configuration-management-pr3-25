@@ -1,0 +1,46 @@
+"""Instruction layout and CSV parsing for variant 25."""
+import csv
+from dataclasses import dataclass
+
+LAYOUT = {'load': (10, 13, 3), 'read': (23, 4, 2),
+          'write': (7, 4, 2), 'rol': (13, 15, 3)}
+OP_BITS = 5
+REG_BITS = 4
+FIELD_COUNT = 3
+
+
+@dataclass(frozen=True)
+class Instruction:
+    """Intermediate representation of one instruction."""
+
+    op: str
+    b: int
+    c: int
+
+    def __post_init__(self):
+        """Validate unsigned fields against the instruction layout."""
+        if self.op not in LAYOUT:
+            raise ValueError(f'Unknown instruction: {self.op}')
+        _, width, _ = LAYOUT[self.op]
+        if not (0 <= self.b < 2**width and 0 <= self.c < 2**REG_BITS):
+            raise ValueError(f'Field out of range: {self}')
+
+    def fields(self):
+        """Return specification fields A, B and C."""
+        return {'A': LAYOUT[self.op][0], 'B': self.b, 'C': self.c}
+
+
+def parse(source):
+    """Parse CSV rows into validated instructions."""
+    result = []
+    for number, row in enumerate(csv.reader(source, strict=True), 1):
+        if not row or not any(cell.strip() for cell in row):
+            continue
+        try:
+            if len(row) != FIELD_COUNT:
+                raise ValueError('Expected mnemonic,B,C')
+            op, b, c = (cell.strip() for cell in row)
+            result.append(Instruction(op, int(b, 10), int(c, 10)))
+        except ValueError as exc:
+            raise ValueError(f'Line {number}: {exc}') from exc
+    return result

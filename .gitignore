@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.bin
+*.xml
+.venv/
+.DS_Store
